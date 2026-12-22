@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.local
+.env*
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Capacitor iOS (나중에 추가)
+ios/App/build/
+ios/App/Pods/
+ios/App/App/public/
+xcuserdata/
+DerivedData/

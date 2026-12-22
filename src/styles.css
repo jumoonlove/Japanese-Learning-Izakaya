@@ -1,0 +1,219 @@
+@font-face {
+  font-family: Galmuri11;
+  src: url('/fonts/Galmuri11.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --night: #2b1d1a;
+  --paper: #f6e7c8;
+  --ink: #3a2420;
+  --wood: #7a4a2b;
+  --lantern: #b8372a;
+  --good: #3f6b3a;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--ink);
+  /* 도트 폰트라 12의 배수(3배 화면에서는 4의 배수)에서 또렷하다. */
+  font: 16px/1.5 Galmuri11, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+p,
+ol,
+ul {
+  margin: 0;
+}
+h1 {
+  font-size: 20px;
+}
+h2 {
+  font-size: 16px;
+}
+ol {
+  padding-left: 24px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  min-height: 44px;
+}
+button {
+  padding: 8px 12px;
+  background: var(--lantern);
+  color: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.quiet {
+  background: #fffaf0;
+  color: var(--ink);
+}
+button:disabled {
+  opacity: 0.45;
+}
+:focus-visible {
+  outline: 3px solid #e8a23f;
+  outline-offset: 2px;
+}
+input,
+select,
+textarea {
+  background: #fffaf0;
+  padding: 8px;
+  min-width: 0;
+}
+textarea {
+  width: 100%;
+  font-size: 12px;
+  user-select: text;
+}
+
+.pixel {
+  image-rendering: pixelated;
+  flex: none;
+}
+
+.check {
+  max-width: 480px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px)
+    calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 16px);
+}
+.check header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--paper);
+}
+.check section {
+  background: var(--paper);
+  border: 2px solid var(--wood);
+  padding: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.check [role='status']:empty {
+  display: none;
+}
+
+.ready,
+.not-ready {
+  padding: 8px 12px;
+  color: #fff;
+  background: var(--good);
+}
+.not-ready {
+  background: var(--wood);
+}
+
+.progress {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 12px;
+}
+.progress li {
+  padding: 4px 8px;
+  background: var(--paper);
+}
+.progress [data-state='pass'] {
+  background: var(--good);
+  color: #fff;
+}
+.progress [data-state='fail'] {
+  background: var(--lantern);
+  color: #fff;
+}
+
+.ja {
+  font-size: 20px;
+  line-height: 2;
+}
+.ja rt {
+  font-size: 12px;
+  color: var(--lantern);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.typing-test {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.typing-test input {
+  flex: 1;
+  width: 0;
+}
+.note {
+  font-size: 12px;
+}
+.error {
+  color: var(--lantern);
+}
+
+.screen-test {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--lantern);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.screen-test-safe {
+  height: 100%;
+  background: var(--paper);
+  display: grid;
+  grid-template: auto 1fr auto / auto auto;
+  justify-content: space-between;
+}
+.screen-test-safe > button[aria-pressed='true'] {
+  background: var(--good);
+}
+.screen-test-center {
+  grid-area: 2 / 1 / 3 / 3;
+  place-self: center;
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+
+.update-banner {
+  position: fixed;
+  z-index: 20;
+  left: calc(env(safe-area-inset-left) + 12px);
+  right: calc(env(safe-area-inset-right) + 12px);
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #fffaf0;
+  border: 2px solid var(--ink);
+}
