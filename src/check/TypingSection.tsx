@@ -77,6 +77,11 @@ function TypingTest({ id, title, report }: { id: 'keyboard' | 'dictation'; title
           확인
         </button>
       </div>
+      {id === 'dictation' && (
+        <button type="button" className="quiet" onClick={() => save(false, inputRef.current?.value ?? '')}>
+          말해도 글자가 안 들어가요
+        </button>
+      )}
       {submitted !== undefined && (
         <>
           <p>

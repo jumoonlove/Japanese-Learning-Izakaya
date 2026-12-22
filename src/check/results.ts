@@ -7,6 +7,7 @@ export const CHECKS = {
   keyboard: '일본어 키보드',
   dictation: '키보드 받아쓰기',
   speech: '음성인식',
+  speech_ko: '음성인식 한국어 비교',
   storage: '저장 유지',
   offline_launch: '오프라인 실행',
 } as const
@@ -30,6 +31,7 @@ export const ONLINE_CHECKS: readonly CheckId[] = [
   'keyboard',
   'dictation',
   'speech',
+  'speech_ko',
   'storage',
 ]
 

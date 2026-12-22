@@ -85,6 +85,20 @@ describe('음성인식', () => {
     FakeRecognition.last.emit('end')
     expect(await result).toMatchObject({ status: 'error', error: 'service-not-allowed' })
   })
+  it('사파리가 aborted로 묶어 보낸 진짜 이유와 직접 멈춘 사실을 남긴다', async () => {
+    const session = new WebSpeechRecognizer().listen(() => {}, 'ko-KR')
+    session.stop()
+    FakeRecognition.last.emit('audioend')
+    FakeRecognition.last.emit('error', { error: 'aborted', message: 'No speech detected' })
+    FakeRecognition.last.emit('end')
+    expect((FakeRecognition.last as unknown as { lang: string }).lang).toBe('ko-KR')
+    expect(await session.result).toMatchObject({
+      status: 'error',
+      error: 'aborted',
+      message: 'No speech detected',
+      stopped: true,
+    })
+  })
   it('지원하지 않는 브라우저를 알린다', async () => {
     vi.stubGlobal('webkitSpeechRecognition', undefined)
     expect((await new WebSpeechRecognizer().listen(() => {}).result).status).toBe('unsupported')
