@@ -153,6 +153,7 @@ textarea {
 .ja {
   font-size: 20px;
   line-height: 2;
+  word-break: normal;
 }
 .ja rt {
   font-size: 12px;
@@ -346,4 +347,66 @@ textarea {
   margin: 12px 16px 0;
   min-height: 132px;
   align-content: start;
+}
+
+.dialogue section {
+  outline: none;
+}
+.speech {
+  display: grid;
+  gap: 4px;
+}
+.summary .speech + .speech {
+  border-top: 2px solid #e4cfa3;
+  padding-top: 8px;
+}
+.meaning {
+  color: var(--wood);
+}
+.tools button {
+  font-size: 12px;
+  min-height: 36px;
+  padding: 4px 8px;
+}
+.prompt {
+  display: grid;
+  gap: 8px;
+  border-top: 2px solid #e4cfa3;
+  padding-top: 8px;
+}
+.choice {
+  text-align: left;
+}
+.choice:disabled {
+  text-decoration: line-through;
+}
+.help {
+  background: #fffaf0;
+  border-left: 4px solid var(--lantern);
+  padding: 8px;
+  line-height: 1.8;
+}
+.help rt {
+  font-size: 12px;
+}
+.said {
+  text-decoration: line-through;
+  color: var(--wood);
+}
+.stage.pair {
+  display: flex;
+  justify-content: center;
+}
+.gauge {
+  height: 16px;
+  border: 2px solid var(--ink);
+  background: #fffaf0;
+}
+.gauge div {
+  height: 100%;
+  background: var(--lantern);
+  transition: width 0.6s steps(8);
+}
+.gain {
+  color: var(--lantern);
 }

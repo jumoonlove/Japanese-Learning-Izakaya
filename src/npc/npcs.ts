@@ -8,6 +8,10 @@ export function guestsAt(place: string): Npc[] {
   return npcs.filter((npc) => npc.role === 'guest' && npc.place === place)
 }
 
+export function findNpc(id: string): Npc | undefined {
+  return npcs.find((npc) => npc.id === id)
+}
+
 export function masterOf(place: string): Npc | undefined {
   return npcs.find((npc) => npc.role === 'master' && npc.place === place)
 }

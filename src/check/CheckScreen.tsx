@@ -3,8 +3,8 @@ import { lantern } from '../art/lantern.ts'
 import { PixelCanvas } from '../art/PixelCanvas.tsx'
 import { isOfflineReady, isStandalone, measureSafeArea, probeOnline } from '../platform/environment.ts'
 import { IndexedDbStore } from '../platform/storage.ts'
-import { WebSpeechRecognizer } from '../platform/speech.ts'
-import { WebTts, type TtsVoice } from '../platform/tts.ts'
+import { recognizer, tts } from '../platform/current.ts'
+import type { TtsVoice } from '../platform/tts.ts'
 import { recordLaunch, type Launches } from './launches.ts'
 import {
   CHECKS,
@@ -22,8 +22,6 @@ import { TtsSection } from './TtsSection.tsx'
 import { TypingSection } from './TypingSection.tsx'
 
 const store = new IndexedDbStore('izakaya-check')
-const tts = new WebTts()
-const recognizer = new WebSpeechRecognizer(tts)
 
 export type Report = (id: CheckId, record: CheckRecord) => void
 

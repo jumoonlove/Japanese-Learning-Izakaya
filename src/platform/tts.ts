@@ -5,6 +5,13 @@ export interface SpeakResult {
   error?: string
 }
 
+export interface SpeakOptions {
+  rate: number
+  /** 1이 보통. 목소리가 하나뿐이어도 인물을 구분할 수 있게 높낮이를 바꾼다. */
+  pitch?: number
+  voiceId?: string
+}
+
 export interface TtsVoice {
   id: string
   name: string
@@ -14,7 +21,7 @@ export interface TtsVoice {
 export interface Tts {
   japaneseVoices(): Promise<TtsVoice[]>
   /** iOS 사파리는 터치 처리 안에서 바로 불러야 소리가 난다. 앞에 await를 두지 말 것. */
-  speak(text: string, options: { rate: number; voiceId?: string }): Promise<SpeakResult>
+  speak(text: string, options: SpeakOptions): Promise<SpeakResult>
   stop(): void
 }
 
@@ -45,13 +52,14 @@ export class WebTts implements Tts {
     return sortJapaneseVoices(speechSynthesis.getVoices()).map((v) => ({ id: v.voiceURI, name: v.name }))
   }
 
-  speak(text: string, { rate, voiceId }: { rate: number; voiceId?: string }): Promise<SpeakResult> {
+  speak(text: string, { rate, pitch = 1, voiceId }: SpeakOptions): Promise<SpeakResult> {
     if (!('speechSynthesis' in window)) return Promise.resolve({ status: 'error', error: 'unsupported' })
     return new Promise((resolve) => {
       if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel()
       const utterance = new SpeechSynthesisUtterance(text)
       utterance.lang = 'ja-JP'
       utterance.rate = rate
+      utterance.pitch = pitch
       const voices = sortJapaneseVoices(speechSynthesis.getVoices())
       utterance.voice = voices.find((v) => v.voiceURI === voiceId) ?? voices[0] ?? null
 

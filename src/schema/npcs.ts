@@ -20,6 +20,8 @@ export const npcSchema = z.strictObject({
   name_ja: z.string().regex(/^[ァ-ヺー]+$/),
   name_ko: z.string().min(1),
   intro_ko: z.string().min(1),
+  /** TTS 목소리 높낮이. 1이 보통 */
+  voice_pitch: z.number().min(0.5).max(1.5),
   appearance: z.record(z.enum(SLOTS), id),
 })
 export const npcsSchema = z.array(npcSchema)

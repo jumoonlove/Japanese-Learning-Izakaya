@@ -1,0 +1,6 @@
+[
+  { "id": "hunter_x_hunter", "ja": "HUNTER×HUNTER", "ko": "헌터×헌터", "aliases": ["ハンターハンター", "ハンハン", "ハンター×ハンター", "HxH", "hunter x hunter"] },
+  { "id": "conan", "ja": "名探偵コナン", "ko": "명탐정 코난", "aliases": ["めいたんていコナン", "コナン", "Conan", "Detective Conan"] },
+  { "id": "doraemon", "ja": "ドラえもん", "ko": "도라에몽", "aliases": ["ドラエモン", "Doraemon"] },
+  { "id": "naruto", "ja": "NARUTO", "ko": "나루토", "aliases": ["ナルト"] }
+]

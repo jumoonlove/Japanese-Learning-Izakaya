@@ -3,7 +3,10 @@ import { sprites } from '../art/current.ts'
 import { fitScale, PlaceCanvas } from '../art/PlaceCanvas.tsx'
 import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from '../art/sprites.ts'
 import type { Character } from '../character/character.ts'
+import { scenes } from '../dialogue/content.ts'
 import { guestsAt, masterOf } from '../npc/npcs.ts'
+import { levelOf, xpOf, type Progress } from '../progress/progress.ts'
+import type { Scene } from '../schema/dialogue.ts'
 
 const PLACE = 'izakaya'
 const art = sprites.place(PLACE)
@@ -15,15 +18,19 @@ const master = masterOf(PLACE)
 
 interface Props {
   character: Character
+  progress: Progress
+  onStart: (scene: Scene) => void
   onLeave: () => void
 }
 
-export function ShopScreen({ character, onLeave }: Props) {
+export function ShopScreen({ character, progress, onStart, onLeave }: Props) {
   const mainRef = useRef<HTMLElement>(null)
   const [scale, setScale] = useState(1)
   const [chosen, setChosen] = useState<string>()
   const [sitting, setSitting] = useState(false)
   const guest = guests.find(({ npc }) => npc.id === chosen)
+  const level = guest ? levelOf(xpOf(progress, guest.npc.id)) : 1
+  const talks = scenes.filter((scene) => scene.npc === chosen && scene.required_level <= level)
   const playerSeat = sitting ? guest?.seat.player : undefined
 
   useEffect(() => {
@@ -86,7 +93,16 @@ export function ShopScreen({ character, onLeave }: Props) {
           <p>누구 옆에 앉을까요? 손님을 눌러 보세요.</p>
         ) : sitting ? (
           <>
-            <p>{guest.npc.name_ko} 옆에 앉았어요. 대화는 다음 단계에서 시작할 수 있어요.</p>
+            <p>
+              {guest.npc.name_ko} 옆에 앉았어요.
+              {talks.length === 0 && ' 아직 나눌 이야기가 준비되지 않았어요.'}
+            </p>
+            {talks.map((scene) => (
+              <button key={scene.id} type="button" onClick={() => onStart(scene)}>
+                {scene.title_ko}
+                {progress.npcs[guest.npc.id]?.cleared.includes(scene.id) ? ' (다시 하기)' : ''}
+              </button>
+            ))}
             <button type="button" className="quiet" onClick={() => setSitting(false)}>
               일어나기
             </button>
@@ -94,7 +110,7 @@ export function ShopScreen({ character, onLeave }: Props) {
         ) : (
           <>
             <h2>
-              {guest.npc.name_ko} <span lang="ja">{guest.npc.name_ja}</span>
+              {guest.npc.name_ko} <span lang="ja">{guest.npc.name_ja}</span> · 친밀도 Lv.{level}
             </h2>
             <p>{guest.npc.intro_ko}</p>
             <button type="button" onClick={() => setSitting(true)}>

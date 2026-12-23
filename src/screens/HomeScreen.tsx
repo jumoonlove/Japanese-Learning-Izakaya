@@ -3,12 +3,14 @@ import type { Character } from '../character/character.ts'
 
 interface Props {
   character: Character
+  reading: boolean
+  onToggleReading: () => void
   onEnter: () => void
   onEdit: () => void
   onCheck: () => void
 }
 
-export function HomeScreen({ character, onEnter, onEdit, onCheck }: Props) {
+export function HomeScreen({ character, reading, onToggleReading, onEnter, onEdit, onCheck }: Props) {
   return (
     <main className="screen">
       <h1>이자카야 단골 되기</h1>
@@ -23,6 +25,9 @@ export function HomeScreen({ character, onEnter, onEdit, onCheck }: Props) {
       </button>
       <button type="button" className="quiet" onClick={onEdit}>
         캐릭터 바꾸기
+      </button>
+      <button type="button" className="quiet" aria-pressed={reading} onClick={onToggleReading}>
+        한글 독음 {reading ? '켜짐' : '꺼짐'}
       </button>
       <button type="button" className="quiet" onClick={onCheck}>
         기기 점검
