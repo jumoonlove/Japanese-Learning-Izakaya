@@ -218,8 +218,7 @@ textarea {
   border: 2px solid var(--ink);
 }
 
-.screen h1,
-.on-night {
+.screen h1 {
   color: var(--paper);
 }
 .stage {
@@ -299,4 +298,52 @@ textarea {
   height: 32px;
   border: 2px solid var(--ink);
   border-bottom-width: 8px;
+}
+
+.shop {
+  gap: 0;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.shop .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 12px;
+}
+.shop .place {
+  position: relative;
+  justify-self: center;
+}
+.shop .place canvas {
+  display: block;
+}
+.shop .guest {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+}
+.shop .guest:disabled {
+  opacity: 1;
+}
+.shop .guest span {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  padding: 0 8px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  white-space: nowrap;
+}
+.shop .guest[aria-pressed='true'] span {
+  background: var(--lantern);
+  color: #fff;
+}
+.shop section {
+  margin: 12px 16px 0;
+  min-height: 132px;
+  align-content: start;
 }

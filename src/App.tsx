@@ -3,11 +3,12 @@ import { loadCharacter, saveCharacter, type Character } from './character/charac
 import { CheckScreen } from './check/CheckScreen.tsx'
 import { IndexedDbStore } from './platform/storage.ts'
 import { CharacterCreator } from './screens/CharacterCreator.tsx'
+import { ShopScreen } from './screens/ShopScreen.tsx'
 import { HomeScreen } from './screens/HomeScreen.tsx'
 
 const store = new IndexedDbStore('izakaya')
 
-type Screen = 'loading' | 'creator' | 'home' | 'check' | 'load-error'
+type Screen = 'loading' | 'creator' | 'home' | 'shop' | 'check' | 'load-error'
 
 export function App() {
   const [screen, setScreen] = useState<Screen>('loading')
@@ -57,10 +58,17 @@ export function App() {
     case 'home':
       if (character) {
         return (
-          <HomeScreen character={character} onEdit={() => setScreen('creator')} onCheck={() => setScreen('check')} />
+          <HomeScreen
+            character={character}
+            onEnter={() => setScreen('shop')}
+            onEdit={() => setScreen('creator')}
+            onCheck={() => setScreen('check')}
+          />
         )
       }
       return null
+    case 'shop':
+      return character && <ShopScreen character={character} onLeave={() => setScreen('home')} />
     case 'creator':
       return <CharacterCreator initial={character} onSave={save} onCancel={() => setScreen('home')} />
   }

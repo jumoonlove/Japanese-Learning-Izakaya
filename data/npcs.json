@@ -1,0 +1,38 @@
+[
+  {
+    "id": "haruto",
+    "role": "guest",
+    "place": "izakaya",
+    "name_ja": "ハルト",
+    "name_ko": "하루토",
+    "intro_ko": "대학생. 애니 이야기를 좋아해요.",
+    "appearance": {
+      "skin": "skin_warm", "eyes": "eyes_round", "hair": "hair_curly", "hair_color": "hair_caramel",
+      "top_color": "top_mustard", "bottom_color": "bottom_denim", "hat": "hat_none", "glasses": "glasses_round"
+    }
+  },
+  {
+    "id": "mio",
+    "role": "guest",
+    "place": "izakaya",
+    "name_ja": "ミオ",
+    "name_ko": "미오",
+    "intro_ko": "퇴근한 직장인. 음악 이야기를 좋아해요.",
+    "appearance": {
+      "skin": "skin_light", "eyes": "eyes_smile", "hair": "hair_bob", "hair_color": "hair_wine",
+      "top_color": "top_cream", "bottom_color": "bottom_charcoal", "hat": "hat_none", "glasses": "glasses_none"
+    }
+  },
+  {
+    "id": "master",
+    "role": "master",
+    "place": "izakaya",
+    "name_ja": "マスター",
+    "name_ko": "마스터",
+    "intro_ko": "가게 주인. 막히면 도와줘요.",
+    "appearance": {
+      "skin": "skin_tan", "eyes": "eyes_sleepy", "hair": "hair_short", "hair_color": "hair_ash",
+      "top_color": "top_indigo", "bottom_color": "bottom_charcoal", "hat": "hat_headband", "glasses": "glasses_none"
+    }
+  }
+]

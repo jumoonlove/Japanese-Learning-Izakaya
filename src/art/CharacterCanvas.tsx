@@ -1,10 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { Appearance } from '../character/character.ts'
-import { CodeSpriteProvider } from './character/CodeSpriteProvider.ts'
-import { CHARACTER_HEIGHT, CHARACTER_WIDTH, type SpriteProvider } from './sprites.ts'
-
-// PNG로 바꿀 때는 이 한 줄만 다른 구현으로 바꾼다.
-const sprites: SpriteProvider = new CodeSpriteProvider()
+import { sprites } from './current.ts'
+import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from './sprites.ts'
 
 interface Props {
   appearance: Appearance

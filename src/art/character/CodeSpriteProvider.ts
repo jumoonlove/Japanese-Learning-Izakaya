@@ -2,7 +2,8 @@ import type { Appearance } from '../../character/character.ts'
 import { findItem } from '../../character/items.ts'
 import type { Slot } from '../../schema/items.ts'
 import { forEachPixel, type PixelMap } from '../pixel.ts'
-import type { DrawLayer, SpriteProvider } from '../sprites.ts'
+import { izakaya } from '../place/izakaya.ts'
+import type { DrawLayer, PlaceArt, SpriteProvider } from '../sprites.ts'
 import { BOTTOM, EYES, FIXED_COLORS, GLASSES, HAIR, HAT, SKIN, TOP, type HalfSprite } from './pixels.ts'
 
 const mirror = (row: string) => row + [...row].reverse().join('')
@@ -38,6 +39,11 @@ export class CodeSpriteProvider implements SpriteProvider {
           ctx.fillRect(x, y + top, 1, 1)
         })
     })
+  }
+
+  place(id: string): PlaceArt {
+    if (id !== 'izakaya') throw new Error(`그림이 없는 장소: ${id}`)
+    return izakaya
   }
 
   #shades(appearance: Appearance, slot: Slot, base: string, shade: string): Record<string, string> {

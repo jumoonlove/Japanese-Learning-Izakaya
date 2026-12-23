@@ -3,12 +3,12 @@ import type { Character } from '../character/character.ts'
 
 interface Props {
   character: Character
+  onEnter: () => void
   onEdit: () => void
   onCheck: () => void
 }
 
-/** 2단계에서 가게 화면으로 바뀔 임시 첫 화면 */
-export function HomeScreen({ character, onEdit, onCheck }: Props) {
+export function HomeScreen({ character, onEnter, onEdit, onCheck }: Props) {
   return (
     <main className="screen">
       <h1>이자카야 단골 되기</h1>
@@ -18,8 +18,10 @@ export function HomeScreen({ character, onEdit, onCheck }: Props) {
           {character.name}
         </p>
       </div>
-      <p className="on-night">가게는 준비 중이에요. 다음 단계에서 문을 엽니다.</p>
-      <button type="button" onClick={onEdit}>
+      <button type="button" onClick={onEnter}>
+        가게에 들어가기
+      </button>
+      <button type="button" className="quiet" onClick={onEdit}>
         캐릭터 바꾸기
       </button>
       <button type="button" className="quiet" onClick={onCheck}>
