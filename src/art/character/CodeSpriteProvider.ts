@@ -4,7 +4,20 @@ import type { Slot } from '../../schema/items.ts'
 import { forEachPixel, type PixelMap } from '../pixel.ts'
 import { izakaya } from '../place/izakaya.ts'
 import type { DrawLayer, PlaceArt, SpriteProvider } from '../sprites.ts'
-import { BOTTOM, EYES, FIXED_COLORS, GLASSES, HAIR, HAT, SKIN, TOP, type HalfSprite } from './pixels.ts'
+import {
+  BOTTOM,
+  COLLAR_BACK,
+  EYES,
+  FIXED_COLORS,
+  GLASSES,
+  HAIR,
+  HAT,
+  HAT_BACK,
+  HEAD_BACK,
+  SKIN,
+  TOP,
+  type HalfSprite,
+} from './pixels.ts'
 
 const mirror = (row: string) => row + [...row].reverse().join('')
 
@@ -15,7 +28,7 @@ function shape(table: Record<string, HalfSprite>, id: string): HalfSprite {
 }
 
 export class CodeSpriteProvider implements SpriteProvider {
-  characterLayers(appearance: Appearance): DrawLayer[] {
+  characterLayers(appearance: Appearance, facing: 'front' | 'back' = 'front'): DrawLayer[] {
     const palette = {
       ...FIXED_COLORS,
       ...this.#shades(appearance, 'skin', 's', 'd'),
@@ -23,15 +36,20 @@ export class CodeSpriteProvider implements SpriteProvider {
       ...this.#shades(appearance, 'top_color', 't', 'u'),
       ...this.#shades(appearance, 'bottom_color', 'b', 'c'),
     }
-    return [
-      SKIN,
-      shape(EYES, appearance.eyes),
-      shape(HAIR, appearance.hair),
-      BOTTOM,
-      TOP,
-      shape(GLASSES, appearance.glasses),
-      shape(HAT, appearance.hat),
-    ].map(({ top, rows }) => {
+    const hair = shape(HAIR, appearance.hair)
+    const layers =
+      facing === 'back'
+        ? [SKIN, BOTTOM, TOP, COLLAR_BACK, hair, HEAD_BACK, shape(HAT_BACK, appearance.hat)]
+        : [
+            SKIN,
+            shape(EYES, appearance.eyes),
+            hair,
+            BOTTOM,
+            TOP,
+            shape(GLASSES, appearance.glasses),
+            shape(HAT, appearance.hat),
+          ]
+    return layers.map(({ top, rows }) => {
       const map: PixelMap = { palette, rows: rows.map(mirror) }
       return (ctx) =>
         forEachPixel(map, (x, y, color) => {

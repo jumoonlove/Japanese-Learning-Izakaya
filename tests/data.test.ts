@@ -20,8 +20,10 @@ describe('items.json', () => {
         expect(x >= 0 && x < CHARACTER_WIDTH && y >= 0 && y < CHARACTER_HEIGHT).toBe(true)
       },
     }
-    const layers = new CodeSpriteProvider().characterLayers(toAppearance({ [slot]: id }))
-    for (const draw of layers) draw(ctx as unknown as CanvasRenderingContext2D)
+    for (const facing of ['front', 'back'] as const) {
+      const layers = new CodeSpriteProvider().characterLayers(toAppearance({ [slot]: id }), facing)
+      for (const draw of layers) draw(ctx as unknown as CanvasRenderingContext2D)
+    }
   })
 })
 

@@ -45,11 +45,17 @@ function floor(ctx: Ctx) {
   for (let y = FLOOR + 7; y < COUNTER; y += 7) rect(ctx, '#5b3a2a', 0, y, WIDTH, 1)
 }
 
-/** 주방 입구와 남색 노렌 */
-function kitchen(ctx: Ctx) {
+/** 가게 입구와 남색 노렌. 바깥은 밤이다. */
+function entrance(ctx: Ctx) {
   rect(ctx, '#3a2420', 43, 13, 42, FLOOR - 13)
-  rect(ctx, '#f0b45a', 46, 16, 36, FLOOR - 16)
-  rect(ctx, '#e8a23f', 46, 44, 36, FLOOR - 44)
+  rect(ctx, '#2c3350', 46, 16, 36, FLOOR - 16)
+  // 골목 건너편 창문 불빛
+  for (const [x, y] of [[50, 44], [55, 44], [73, 40], [73, 46]] as const) rect(ctx, '#e8a23f', x, y, 3, 4)
+  // 반쯤 열린 미닫이문
+  rect(ctx, '#7a4a2b', 64, 34, 18, FLOOR - 34)
+  for (let y = 36; y < FLOOR - 8; y += 9) {
+    for (const x of [66, 74]) rect(ctx, '#f0d9a8', x, y, 6, 7)
+  }
   rect(ctx, '#7a4a2b', 41, 13, 46, 3)
   for (let i = 0; i < 4; i++) {
     const x = 46 + i * 9
@@ -89,9 +95,26 @@ function counter(ctx: Ctx) {
     rect(ctx, '#cf9455', x, COUNTER + y, w, 1)
   }
   rect(ctx, '#3a2420', 0, COUNTER + 14, WIDTH, 1)
-  rect(ctx, '#9a5f38', 0, COUNTER + 15, WIDTH, HEIGHT - COUNTER - 15)
-  for (let x = 15; x < WIDTH; x += 16) rect(ctx, '#7a4a2b', x, COUNTER + 15, 1, HEIGHT - COUNTER - 15)
-  rect(ctx, '#7a4a2b', 0, COUNTER + 15, WIDTH, 2)
+  // 안쪽 선반: 접시, 사발, 술병
+  rect(ctx, '#6b4330', 0, COUNTER + 15, WIDTH, HEIGHT - COUNTER - 15)
+  rect(ctx, '#5b3a2a', 0, COUNTER + 15, WIDTH, 3)
+  for (const y of [HEIGHT - 12, HEIGHT - 1]) rect(ctx, '#9a5f38', 0, y, WIDTH, 2)
+  for (const x of [6, 18, 30]) bowl(ctx, x, HEIGHT - 17)
+  for (const x of [92, 101, 110, 119]) bottle(ctx, x, HEIGHT - 25)
+}
+
+function bowl(ctx: Ctx, x: number, y: number) {
+  rect(ctx, '#3a2420', x, y, 9, 5)
+  rect(ctx, '#7d93a5', x + 1, y, 7, 3)
+  rect(ctx, '#f6e7c8', x + 1, y, 7, 1)
+  rect(ctx, '#7d93a5', x + 3, y + 3, 3, 1)
+}
+
+function bottle(ctx: Ctx, x: number, y: number) {
+  rect(ctx, '#3a2420', x + 1, y, 3, 4)
+  rect(ctx, '#50663a', x, y + 4, 5, 9)
+  rect(ctx, '#f6e7c8', x, y + 7, 5, 4)
+  rect(ctx, '#c8402f', x + 1, y + 8, 3, 1)
 }
 
 function beer(ctx: Ctx, x: number, y: number) {
@@ -126,20 +149,20 @@ export const izakaya: PlaceArt = {
   back: (ctx) => {
     wall(ctx)
     floor(ctx)
-    kitchen(ctx)
+    entrance(ctx)
     menus(ctx)
     lanterns(ctx)
   },
   front: (ctx) => {
     counter(ctx)
-    edamame(ctx, 58, COUNTER + 5)
+    edamame(ctx, 58, COUNTER + 3)
   },
   // 손님 자리 사이의 빈자리에 내 캐릭터가 앉는다.
   seats: [
     { guest: { x: 3, y: 74 }, player: { x: 34, y: 74 } },
     { guest: { x: 101, y: 74 }, player: { x: 70, y: 74 } },
   ],
-  master: { x: 52, y: 42 },
+  master: { x: 52, y: 113 },
   order: (ctx, seat) => {
     beer(ctx, seat.x + 2, COUNTER + 2)
     // 양 끝 손님 앞에는 꼬치도 놓는다. 오른쪽 끝은 잘리지 않게 잔 왼쪽에 둔다.

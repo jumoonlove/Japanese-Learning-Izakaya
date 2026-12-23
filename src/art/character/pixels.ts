@@ -170,3 +170,30 @@ export const HAT: Record<string, HalfSprite> = {
   },
   hat_headband: { top: 5, rows: ['.kkkkkkkkkkk', '.kffffafffff', '.kffffffafff', '.kkkkkkkkkkk'] },
 }
+
+/** 뒷모습에서 얼굴 자리를 덮는 뒷머리. 어떤 머리 모양 위에도 겹쳐 쓴다. */
+export const HEAD_BACK: HalfSprite = {
+  top: 9,
+  rows: [
+    '...hhhhhhhhh',
+    '...hhhhhhhhh',
+    '..khhhhhhhhh',
+    '..khhhhhhhhh',
+    '..kjhhhhhhhh',
+    '...khhhhhhhh',
+    '...kjhhhhhhh',
+    '....kjhhhhhh',
+    '.....kjjjjjj',
+    '......kkdddd',
+  ],
+}
+
+/** 뒷모습에서는 옷깃이 목 뒤를 덮는다. */
+export const COLLAR_BACK: HalfSprite = { top: 18, rows: ['..........tt', '..........uu'] }
+
+export const HAT_BACK: Record<string, HalfSprite> = {
+  hat_none: HAT.hat_none!,
+  hat_beanie: HAT.hat_beanie!,
+  // 뒤에서 묶은 매듭
+  hat_headband: { top: 5, rows: ['.kkkkkkkkkkk', '.kffffffffkf', '.kfffffffkkf', '.kkkkkkkkfkk', '........kffk', '........kkk.'] },
+}
