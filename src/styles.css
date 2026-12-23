@@ -92,7 +92,7 @@ textarea {
   flex: none;
 }
 
-.check {
+.screen {
   max-width: 480px;
   margin: 0 auto;
   display: grid;
@@ -107,7 +107,7 @@ textarea {
   gap: 12px;
   color: var(--paper);
 }
-.check section {
+.screen section {
   background: var(--paper);
   border: 2px solid var(--wood);
   padding: 12px;
@@ -115,7 +115,7 @@ textarea {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
-.check [role='status']:empty {
+.screen [role='status']:empty {
   display: none;
 }
 
@@ -216,4 +216,87 @@ textarea {
   padding: 8px 12px;
   background: #fffaf0;
   border: 2px solid var(--ink);
+}
+
+.screen h1,
+.on-night {
+  color: var(--paper);
+}
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px;
+  border: 2px solid var(--wood);
+  background: linear-gradient(#f0b45a 0 78%, #a5663a 78%);
+}
+.stage .name {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  padding: 4px 12px;
+}
+
+.creator form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.slots button {
+  padding: 8px 0;
+}
+.slots button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+.options {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  /* 고르는 칸이 바뀌어도 아래 버튼이 움직이지 않게 한다. */
+  min-height: 212px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: start;
+  gap: 8px;
+}
+.options legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.options label {
+  position: relative;
+  min-height: 72px;
+  padding: 8px 4px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  font-size: 12px;
+  text-align: center;
+  background: #fffaf0;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.options label:has(:checked) {
+  border-color: var(--lantern);
+}
+.options label:has(:focus-visible) {
+  outline: 3px solid #e8a23f;
+}
+.options input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+}
+.swatch {
+  width: 40px;
+  height: 32px;
+  border: 2px solid var(--ink);
+  border-bottom-width: 8px;
 }

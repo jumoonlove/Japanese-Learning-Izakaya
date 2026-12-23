@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { WebSpeechRecognizer, type ListenLanguage, type ListenResult, type ListenSession } from '../platform/speech.ts'
+import { WebSpeechRecognizer, type ListenResult, type ListenSession } from '../platform/speech.ts'
 import type { Report } from './CheckScreen.tsx'
 
 const recognizer = new WebSpeechRecognizer()
@@ -14,22 +14,31 @@ const STATUS_TEXT: Record<ListenResult['status'], string> = {
 
 export function SpeechSection({ report, online }: { report: Report; online: boolean }) {
   const session = useRef<ListenSession | null>(null)
+  /** 앱을 연 뒤의 시도 결과. 두 번째부터 안 되는 문제를 확인하려고 순서대로 남긴다. */
+  const attempts = useRef<ListenResult['status'][]>([])
+  const [count, setCount] = useState(0)
   const [listening, setListening] = useState(false)
   const [interim, setInterim] = useState('')
   const [last, setLast] = useState<ListenResult>()
 
   useEffect(() => () => session.current?.stop(), [])
 
-  const start = (language: ListenLanguage) => {
+  const start = () => {
     setInterim('')
     setLast(undefined)
     setListening(true)
-    session.current = recognizer.listen(setInterim, language)
+    session.current = recognizer.listen(setInterim)
     void session.current.result.then((result) => {
       session.current = null
       setListening(false)
       setLast(result)
-      report(language === 'ja-JP' ? 'speech' : 'speech_ko', {
+      attempts.current.push(result.status)
+      if (attempts.current.length >= 3) {
+        const lastThree = attempts.current.slice(-3)
+        report('speech_repeat', { passed: lastThree.every((s) => s === 'heard'), detail: attempts.current.join('>') })
+      }
+      setCount(attempts.current.length)
+      report('speech', {
         passed: result.status === 'heard',
         detail: [
           result.transcript && `“${result.transcript}”`,
@@ -57,15 +66,11 @@ export function SpeechSection({ report, online }: { report: Report; online: bool
         ですか
       </p>
       <p>
-        앱을 막 연 상태에서, 다른 소리를 듣기 전에 해 보세요. 위 문장을 말한 뒤 저절로 끝날 때까지 기다려 주세요. 안 되면
-        한국어로도 한 번 말해 보세요. 일본어만 안 되는지 알 수 있어요.
+        앱을 끄지 않고 <b>3번 연속</b>으로 해 보세요. 위 문장을 말한 뒤 저절로 끝날 때까지 기다려 주세요. ({count} / 3)
       </p>
       <div className="row">
-        <button type="button" disabled={listening || !online} onClick={() => start('ja-JP')}>
-          일본어로 말하기
-        </button>
-        <button type="button" className="quiet" disabled={listening || !online} onClick={() => start('ko-KR')}>
-          한국어로 비교
+        <button type="button" disabled={listening || !online} onClick={start}>
+          말하기 시작
         </button>
         {listening && (
           <button type="button" className="quiet" onClick={() => session.current?.stop()}>

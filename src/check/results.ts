@@ -7,7 +7,7 @@ export const CHECKS = {
   keyboard: '일본어 키보드',
   dictation: '키보드 받아쓰기',
   speech: '음성인식',
-  speech_ko: '음성인식 한국어 비교',
+  speech_repeat: '음성인식 3번 연속',
   storage: '저장 유지',
   offline_launch: '오프라인 실행',
 } as const
@@ -31,7 +31,7 @@ export const ONLINE_CHECKS: readonly CheckId[] = [
   'keyboard',
   'dictation',
   'speech',
-  'speech_ko',
+  'speech_repeat',
   'storage',
 ]
 
@@ -57,7 +57,7 @@ function line(id: CheckId, record: CheckRecord | undefined): string {
 export function formatReport(results: Results, context: ReportContext): string {
   const { top, right, bottom, left } = context.insets
   return [
-    `[이자카야 0단계 점검] ${context.standalone ? '홈 화면 앱' : '브라우저 탭'} / 빌드 ${context.build}`,
+    `[이자카야 기기 점검] ${context.standalone ? '홈 화면 앱' : '브라우저 탭'} / 빌드 ${context.build}`,
     `화면 ${context.viewport}, 안전 영역 위${top} 오른쪽${right} 아래${bottom} 왼쪽${left}`,
     `일본어 음성: ${context.voices.join(', ') || '없음'}`,
     `오프라인 준비: ${context.offlineReady ? '완료' : '안 됨'}`,

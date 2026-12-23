@@ -1,0 +1,48 @@
+import type { Appearance } from '../../character/character.ts'
+import { findItem } from '../../character/items.ts'
+import type { Slot } from '../../schema/items.ts'
+import { forEachPixel, type PixelMap } from '../pixel.ts'
+import type { DrawLayer, SpriteProvider } from '../sprites.ts'
+import { BOTTOM, EYES, FIXED_COLORS, GLASSES, HAIR, HAT, SKIN, TOP, type HalfSprite } from './pixels.ts'
+
+const mirror = (row: string) => row + [...row].reverse().join('')
+
+function shape(table: Record<string, HalfSprite>, id: string): HalfSprite {
+  const sprite = table[id]
+  if (!sprite) throw new Error(`그림이 없는 아이템: ${id}`)
+  return sprite
+}
+
+export class CodeSpriteProvider implements SpriteProvider {
+  characterLayers(appearance: Appearance): DrawLayer[] {
+    const palette = {
+      ...FIXED_COLORS,
+      ...this.#shades(appearance, 'skin', 's', 'd'),
+      ...this.#shades(appearance, 'hair_color', 'h', 'j'),
+      ...this.#shades(appearance, 'top_color', 't', 'u'),
+      ...this.#shades(appearance, 'bottom_color', 'b', 'c'),
+    }
+    return [
+      SKIN,
+      shape(EYES, appearance.eyes),
+      shape(HAIR, appearance.hair),
+      BOTTOM,
+      TOP,
+      shape(GLASSES, appearance.glasses),
+      shape(HAT, appearance.hat),
+    ].map(({ top, rows }) => {
+      const map: PixelMap = { palette, rows: rows.map(mirror) }
+      return (ctx) =>
+        forEachPixel(map, (x, y, color) => {
+          ctx.fillStyle = color
+          ctx.fillRect(x, y + top, 1, 1)
+        })
+    })
+  }
+
+  #shades(appearance: Appearance, slot: Slot, base: string, shade: string): Record<string, string> {
+    const colors = findItem(slot, appearance[slot])?.colors
+    if (!colors) throw new Error(`색이 없는 아이템: ${appearance[slot]}`)
+    return { [base]: colors[0], [shade]: colors[1] }
+  }
+}

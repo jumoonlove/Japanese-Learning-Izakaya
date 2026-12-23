@@ -45,7 +45,10 @@ describe('음성인식', () => {
       FakeRecognition.last = this
     }
     start() {}
-    stop() {}
+    stops = 0
+    stop() {
+      this.stops++
+    }
     abort() {
       this.aborted = true
     }
@@ -79,6 +82,20 @@ describe('음성인식', () => {
     expect(await result).toMatchObject({ status: 'heard', transcript: 'おすすめは' })
     expect(heard).toEqual(['おすすめは'])
   })
+  it('말이 멈추면 먼저 stop을 불러 마이크를 닫는다', async () => {
+    const { result } = new WebSpeechRecognizer().listen(() => {})
+    const fake = FakeRecognition.last
+    fake.emit('start')
+    fake.emit('result', { results: [[{ transcript: 'おすすめ' }]] })
+    await vi.advanceTimersByTimeAsync(1500)
+    fake.emit('result', { results: [[{ transcript: 'おすすめは何ですか' }]] })
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(fake.stops).toBe(0)
+    await vi.advanceTimersByTimeAsync(300)
+    expect(fake.stops).toBe(1)
+    fake.emit('end')
+    expect(await result).toMatchObject({ status: 'heard', transcript: 'おすすめは何ですか', stopped: false })
+  })
   it('권한 거부는 오류로 알린다', async () => {
     const { result } = new WebSpeechRecognizer().listen(() => {})
     FakeRecognition.last.emit('error', { error: 'service-not-allowed' })
@@ -86,12 +103,11 @@ describe('음성인식', () => {
     expect(await result).toMatchObject({ status: 'error', error: 'service-not-allowed' })
   })
   it('사파리가 aborted로 묶어 보낸 진짜 이유와 직접 멈춘 사실을 남긴다', async () => {
-    const session = new WebSpeechRecognizer().listen(() => {}, 'ko-KR')
+    const session = new WebSpeechRecognizer().listen(() => {})
     session.stop()
     FakeRecognition.last.emit('audioend')
     FakeRecognition.last.emit('error', { error: 'aborted', message: 'No speech detected' })
     FakeRecognition.last.emit('end')
-    expect((FakeRecognition.last as unknown as { lang: string }).lang).toBe('ko-KR')
     expect(await session.result).toMatchObject({
       status: 'error',
       error: 'aborted',

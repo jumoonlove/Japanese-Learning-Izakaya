@@ -41,7 +41,7 @@ const boot = (async () => {
   return { online, results: next, launches }
 })()
 
-export function CheckScreen() {
+export function CheckScreen({ onClose }: { onClose: () => void }) {
   const [online, setOnline] = useState(true)
   const [results, setResults] = useState<Results>({})
   const [launches, setLaunches] = useState<Launches>()
@@ -122,16 +122,20 @@ export function CheckScreen() {
   const mode = online ? 'online' : 'offline'
 
   return (
-    <main className="check">
+    <main className="screen check">
       <header>
         <PixelCanvas map={lantern} scale={4} label="붉은 등불" />
         <div>
-          <h1>0단계 아이폰 점검</h1>
+          <h1>기기 점검</h1>
           <p>
             {standalone ? '홈 화면 앱' : '브라우저 탭'} · {online ? '온라인' : '인터넷 없음'}
           </p>
         </div>
       </header>
+
+      <button type="button" className="quiet" onClick={onClose}>
+        돌아가기
+      </button>
 
       <p className={offlineReady ? 'ready' : 'not-ready'} role="status">
         {offlineReady
