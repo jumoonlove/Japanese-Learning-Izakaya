@@ -166,7 +166,7 @@ export function CheckScreen({ onClose }: { onClose: () => void }) {
 
       <TtsSection tts={tts} voices={voices} report={report} />
       <TypingSection report={report} />
-      <SpeechSection report={report} online={online} />
+      <SpeechSection tts={tts} report={report} online={online} />
 
       <section>
         <h2>5. 저장 유지</h2>

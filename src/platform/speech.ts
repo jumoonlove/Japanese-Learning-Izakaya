@@ -24,7 +24,7 @@ export interface SpeechRecognizer {
 }
 
 // TypeScript 기본 타입에 webkit 접두사 버전이 없어 필요한 부분만 적는다.
-interface Recognition extends EventTarget {
+export interface Recognition extends EventTarget {
   lang: string
   interimResults: boolean
   continuous: boolean
@@ -32,7 +32,7 @@ interface Recognition extends EventTarget {
   stop(): void
   abort(): void
 }
-interface RecognitionResultEvent extends Event {
+export interface RecognitionResultEvent extends Event {
   results: ArrayLike<ArrayLike<{ transcript: string }>>
 }
 
@@ -41,25 +41,23 @@ const START_TIMEOUT_MS = 20000
 /** 홈 화면 앱에서는 오류도 종료도 알리지 않고 멈춘다는 보고가 있어 직접 끊는다. */
 const LISTEN_TIMEOUT_MS = 12000
 const STOP_TIMEOUT_MS = 3000
-/** 초급자는 문장 중간에 머뭇거리므로 너무 짧으면 말이 잘린다. */
-const SILENCE_MS = 1800
 
 const EVENTS = ['start', 'audiostart', 'speechstart', 'speechend', 'audioend', 'result', 'nomatch', 'error', 'end']
 
 type RecognitionConstructor = new () => Recognition
 
-function findConstructor(): RecognitionConstructor | undefined {
+export function findRecognition(): RecognitionConstructor | undefined {
   const w = globalThis as { SpeechRecognition?: RecognitionConstructor; webkitSpeechRecognition?: RecognitionConstructor }
   return w.SpeechRecognition ?? w.webkitSpeechRecognition
 }
 
 export class WebSpeechRecognizer implements SpeechRecognizer {
   isSupported(): boolean {
-    return findConstructor() !== undefined
+    return findRecognition() !== undefined
   }
 
   listen(onInterim: (text: string) => void): ListenSession {
-    const Constructor = findConstructor()
+    const Constructor = findRecognition()
     if (!Constructor) {
       const result: ListenResult = { status: 'unsupported', transcript: '', stopped: false, elapsedMs: 0, events: [] }
       return { result: Promise.resolve(result), stop: () => {} }
@@ -67,9 +65,7 @@ export class WebSpeechRecognizer implements SpeechRecognizer {
     const recognition = new Constructor()
     recognition.lang = 'ja-JP'
     recognition.interimResults = true
-    // iOS 사파리는 음성인식이 스스로 끝나면 마이크를 닫지 않아서, 앱을 다시 켤 때까지 다음 인식이 되지 않는다.
-    // 스스로 끝나지 않게 두고, 말이 멈추면 우리가 stop()을 불러 마이크를 닫는다.
-    recognition.continuous = true
+    recognition.continuous = false
 
     const events: string[] = []
     let transcript = ''
@@ -82,12 +78,10 @@ export class WebSpeechRecognizer implements SpeechRecognizer {
 
     const result = new Promise<ListenResult>((resolve) => {
       let timer: ReturnType<typeof setTimeout> | undefined
-      let silence: ReturnType<typeof setTimeout> | undefined
       const finish = (fallback: 'nothing' | 'error' | 'timeout') => {
         if (done) return
         done = true
         clearTimeout(timer)
-        clearTimeout(silence)
         // 최종 결과 표시 없이 끝나는 경우가 있어, 중간 결과라도 있으면 들은 것으로 본다.
         resolve({
           status: transcript ? 'heard' : fallback,
@@ -108,7 +102,6 @@ export class WebSpeechRecognizer implements SpeechRecognizer {
       }
       stop = () => {
         if (done) return
-        clearTimeout(silence)
         arm(STOP_TIMEOUT_MS)
         recognition.stop()
       }
@@ -120,13 +113,8 @@ export class WebSpeechRecognizer implements SpeechRecognizer {
           if (type === 'start') arm(LISTEN_TIMEOUT_MS)
           if (type === 'result') {
             const { results } = event as RecognitionResultEvent
-            const heard = Array.from(results, (r) => r[0]?.transcript ?? '').join('')
-            if (heard && heard !== transcript) {
-              transcript = heard
-              onInterim(heard)
-              clearTimeout(silence)
-              silence = setTimeout(stop, SILENCE_MS)
-            }
+            transcript = Array.from(results, (r) => r[0]?.transcript ?? '').join('')
+            onInterim(transcript)
           }
           if (type === 'error') {
             const detail = event as Event & { error?: string; message?: string }

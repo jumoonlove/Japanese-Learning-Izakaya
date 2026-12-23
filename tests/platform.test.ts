@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { openMic } from '../src/check/openMic.ts'
 import { recordLaunch } from '../src/check/launches.ts'
 import { WebSpeechRecognizer } from '../src/platform/speech.ts'
 import { IndexedDbStore } from '../src/platform/storage.ts'
@@ -45,10 +46,7 @@ describe('음성인식', () => {
       FakeRecognition.last = this
     }
     start() {}
-    stops = 0
-    stop() {
-      this.stops++
-    }
+    stop() {}
     abort() {
       this.aborted = true
     }
@@ -82,20 +80,6 @@ describe('음성인식', () => {
     expect(await result).toMatchObject({ status: 'heard', transcript: 'おすすめは' })
     expect(heard).toEqual(['おすすめは'])
   })
-  it('말이 멈추면 먼저 stop을 불러 마이크를 닫는다', async () => {
-    const { result } = new WebSpeechRecognizer().listen(() => {})
-    const fake = FakeRecognition.last
-    fake.emit('start')
-    fake.emit('result', { results: [[{ transcript: 'おすすめ' }]] })
-    await vi.advanceTimersByTimeAsync(1500)
-    fake.emit('result', { results: [[{ transcript: 'おすすめは何ですか' }]] })
-    await vi.advanceTimersByTimeAsync(1500)
-    expect(fake.stops).toBe(0)
-    await vi.advanceTimersByTimeAsync(300)
-    expect(fake.stops).toBe(1)
-    fake.emit('end')
-    expect(await result).toMatchObject({ status: 'heard', transcript: 'おすすめは何ですか', stopped: false })
-  })
   it('권한 거부는 오류로 알린다', async () => {
     const { result } = new WebSpeechRecognizer().listen(() => {})
     FakeRecognition.last.emit('error', { error: 'service-not-allowed' })
@@ -114,6 +98,26 @@ describe('음성인식', () => {
       message: 'No speech detected',
       stopped: true,
     })
+  })
+  it('마이크를 한 번만 열고 차례마다 새로 들은 말만 돌려준다', async () => {
+    const mic = openMic()
+    const fake = FakeRecognition.last
+    const first = mic?.nextTurn(() => {})
+    fake.emit('result', { results: [[{ transcript: 'おすすめは' }]] })
+    await vi.advanceTimersByTimeAsync(1800)
+    expect(await first).toEqual({ status: 'heard', transcript: 'おすすめは' })
+    // 차례 사이에 들린 안내 음성은 버린다
+    fake.emit('result', { results: [[{ transcript: 'おすすめは' }], [{ transcript: 'どうぞ' }]] })
+    const second = mic?.nextTurn(() => {})
+    fake.emit('result', {
+      results: [[{ transcript: 'おすすめは' }], [{ transcript: 'どうぞ' }], [{ transcript: '何ですか' }]],
+    })
+    await vi.advanceTimersByTimeAsync(1800)
+    expect(await second).toEqual({ status: 'heard', transcript: '何ですか' })
+    expect(FakeRecognition.last).toBe(fake)
+    const third = mic?.nextTurn(() => {})
+    fake.emit('end')
+    expect((await third)?.status).toBe('ended')
   })
   it('지원하지 않는 브라우저를 알린다', async () => {
     vi.stubGlobal('webkitSpeechRecognition', undefined)
