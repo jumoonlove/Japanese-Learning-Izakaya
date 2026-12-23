@@ -1,10 +1,9 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { openMic } from '../src/check/openMic.ts'
 import { recordLaunch } from '../src/check/launches.ts'
-import { WebSpeechRecognizer } from '../src/platform/speech.ts'
+import { WebSpeechRecognizer, type ListenHandlers } from '../src/platform/speech.ts'
 import { IndexedDbStore } from '../src/platform/storage.ts'
-import { sortJapaneseVoices } from '../src/platform/tts.ts'
+import { sortJapaneseVoices, type Tts } from '../src/platform/tts.ts'
 
 function fakeSession(): Pick<Storage, 'getItem' | 'setItem'> {
   const map = new Map<string, string>()
@@ -45,7 +44,10 @@ describe('음성인식', () => {
       super()
       FakeRecognition.last = this
     }
-    start() {}
+    started = false
+    start() {
+      this.started = true
+    }
     stop() {}
     abort() {
       this.aborted = true
@@ -55,7 +57,24 @@ describe('음성인식', () => {
     }
   }
 
+  const spoken: string[] = []
+  const tts: Tts = {
+    japaneseVoices: async () => [],
+    speak: async (text) => {
+      spoken.push(text)
+      return { status: 'ended' }
+    },
+    stop: () => {},
+  }
+  /** 안내 음성이 끝나고 실제로 듣기 시작한 상태까지 진행한다. */
+  async function listen(handlers?: ListenHandlers) {
+    const session = new WebSpeechRecognizer(tts).listen(handlers)
+    await vi.advanceTimersByTimeAsync(400)
+    return session
+  }
+
   beforeEach(() => {
+    spoken.length = 0
     vi.useFakeTimers()
     vi.stubGlobal('webkitSpeechRecognition', FakeRecognition)
   })
@@ -64,8 +83,24 @@ describe('음성인식', () => {
     vi.unstubAllGlobals()
   })
 
+  it('안내 음성이 끝나고 0.4초 뒤에 듣기 시작한다', async () => {
+    let ready = false
+    new WebSpeechRecognizer(tts).listen({ onReady: () => (ready = true) })
+    expect(spoken).toEqual(['どうぞ'])
+    await vi.advanceTimersByTimeAsync(399)
+    expect([FakeRecognition.last.started, ready]).toEqual([false, false])
+    await vi.advanceTimersByTimeAsync(1)
+    expect([FakeRecognition.last.started, ready]).toEqual([true, true])
+  })
+  it('안내 음성 중에 멈추면 마이크를 켜지 않는다', async () => {
+    const session = new WebSpeechRecognizer(tts).listen()
+    session.stop()
+    expect((await session.result).status).toBe('nothing')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(FakeRecognition.last.started).toBe(false)
+  })
   it('시작만 하고 아무 신호가 없으면 스스로 멈춘다', async () => {
-    const { result } = new WebSpeechRecognizer().listen(() => {})
+    const { result } = await listen()
     FakeRecognition.last.emit('start')
     await vi.advanceTimersByTimeAsync(12000)
     expect((await result).status).toBe('timeout')
@@ -73,7 +108,7 @@ describe('음성인식', () => {
   })
   it('최종 결과 없이 끝나도 중간 결과를 쓴다', async () => {
     const heard: string[] = []
-    const { result } = new WebSpeechRecognizer().listen((t) => heard.push(t))
+    const { result } = await listen({ onInterim: (t) => heard.push(t) })
     FakeRecognition.last.emit('start')
     FakeRecognition.last.emit('result', { results: [[{ transcript: 'おすすめは' }]] })
     FakeRecognition.last.emit('end')
@@ -81,13 +116,13 @@ describe('음성인식', () => {
     expect(heard).toEqual(['おすすめは'])
   })
   it('권한 거부는 오류로 알린다', async () => {
-    const { result } = new WebSpeechRecognizer().listen(() => {})
+    const { result } = await listen()
     FakeRecognition.last.emit('error', { error: 'service-not-allowed' })
     FakeRecognition.last.emit('end')
     expect(await result).toMatchObject({ status: 'error', error: 'service-not-allowed' })
   })
   it('사파리가 aborted로 묶어 보낸 진짜 이유와 직접 멈춘 사실을 남긴다', async () => {
-    const session = new WebSpeechRecognizer().listen(() => {})
+    const session = await listen()
     session.stop()
     FakeRecognition.last.emit('audioend')
     FakeRecognition.last.emit('error', { error: 'aborted', message: 'No speech detected' })
@@ -99,28 +134,8 @@ describe('음성인식', () => {
       stopped: true,
     })
   })
-  it('마이크를 한 번만 열고 차례마다 새로 들은 말만 돌려준다', async () => {
-    const mic = openMic()
-    const fake = FakeRecognition.last
-    const first = mic?.nextTurn(() => {})
-    fake.emit('result', { results: [[{ transcript: 'おすすめは' }]] })
-    await vi.advanceTimersByTimeAsync(1800)
-    expect(await first).toEqual({ status: 'heard', transcript: 'おすすめは' })
-    // 차례 사이에 들린 안내 음성은 버린다
-    fake.emit('result', { results: [[{ transcript: 'おすすめは' }], [{ transcript: 'どうぞ' }]] })
-    const second = mic?.nextTurn(() => {})
-    fake.emit('result', {
-      results: [[{ transcript: 'おすすめは' }], [{ transcript: 'どうぞ' }], [{ transcript: '何ですか' }]],
-    })
-    await vi.advanceTimersByTimeAsync(1800)
-    expect(await second).toEqual({ status: 'heard', transcript: '何ですか' })
-    expect(FakeRecognition.last).toBe(fake)
-    const third = mic?.nextTurn(() => {})
-    fake.emit('end')
-    expect((await third)?.status).toBe('ended')
-  })
   it('지원하지 않는 브라우저를 알린다', async () => {
     vi.stubGlobal('webkitSpeechRecognition', undefined)
-    expect((await new WebSpeechRecognizer().listen(() => {}).result).status).toBe('unsupported')
+    expect((await (await listen()).result).status).toBe('unsupported')
   })
 })

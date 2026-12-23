@@ -3,6 +3,7 @@ import { lantern } from '../art/lantern.ts'
 import { PixelCanvas } from '../art/PixelCanvas.tsx'
 import { isOfflineReady, isStandalone, measureSafeArea, probeOnline } from '../platform/environment.ts'
 import { IndexedDbStore } from '../platform/storage.ts'
+import { WebSpeechRecognizer } from '../platform/speech.ts'
 import { WebTts, type TtsVoice } from '../platform/tts.ts'
 import { recordLaunch, type Launches } from './launches.ts'
 import {
@@ -22,6 +23,7 @@ import { TypingSection } from './TypingSection.tsx'
 
 const store = new IndexedDbStore('izakaya-check')
 const tts = new WebTts()
+const recognizer = new WebSpeechRecognizer(tts)
 
 export type Report = (id: CheckId, record: CheckRecord) => void
 
@@ -166,7 +168,7 @@ export function CheckScreen({ onClose }: { onClose: () => void }) {
 
       <TtsSection tts={tts} voices={voices} report={report} />
       <TypingSection report={report} />
-      <SpeechSection tts={tts} report={report} online={online} />
+      <SpeechSection recognizer={recognizer} report={report} online={online} />
 
       <section>
         <h2>5. 저장 유지</h2>

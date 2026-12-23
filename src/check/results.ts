@@ -6,8 +6,7 @@ export const CHECKS = {
   tts_slow: 'TTS 느리게',
   keyboard: '일본어 키보드',
   dictation: '키보드 받아쓰기',
-  speech_cue: '음성인식 방법 1',
-  speech_open: '음성인식 방법 2',
+  speech: '음성인식 3번 연속',
   storage: '저장 유지',
   offline_launch: '오프라인 실행',
 } as const
@@ -30,8 +29,7 @@ export const ONLINE_CHECKS: readonly CheckId[] = [
   'tts_slow',
   'keyboard',
   'dictation',
-  'speech_cue',
-  'speech_open',
+  'speech',
   'storage',
 ]
 

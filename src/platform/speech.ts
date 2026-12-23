@@ -1,3 +1,5 @@
+import type { Tts } from './tts.ts'
+
 export interface ListenResult {
   status: 'heard' | 'nothing' | 'error' | 'timeout' | 'unsupported'
   transcript: string
@@ -13,18 +15,25 @@ export interface ListenResult {
 
 export interface ListenSession {
   result: Promise<ListenResult>
+  /** 꼭 필요할 때만 쓴다. iOS 27에서 중간에 끊으면 다음 인식이 되는지는 확인하지 못했다. */
   stop(): void
+}
+
+export interface ListenHandlers {
+  /** 안내 음성이 끝나 이제 말해도 될 때 */
+  onReady?(): void
+  onInterim?(text: string): void
 }
 
 /** 음성인식 인터페이스. 나중에 iOS 앱은 Capacitor 플러그인으로 구현한다. */
 export interface SpeechRecognizer {
   isSupported(): boolean
   /** 터치 처리 안에서 바로 불러야 한다. */
-  listen(onInterim: (text: string) => void): ListenSession
+  listen(handlers?: ListenHandlers): ListenSession
 }
 
 // TypeScript 기본 타입에 webkit 접두사 버전이 없어 필요한 부분만 적는다.
-export interface Recognition extends EventTarget {
+interface Recognition extends EventTarget {
   lang: string
   interimResults: boolean
   continuous: boolean
@@ -32,7 +41,7 @@ export interface Recognition extends EventTarget {
   stop(): void
   abort(): void
 }
-export interface RecognitionResultEvent extends Event {
+interface RecognitionResultEvent extends Event {
   results: ArrayLike<ArrayLike<{ transcript: string }>>
 }
 
@@ -41,22 +50,35 @@ const START_TIMEOUT_MS = 20000
 /** 홈 화면 앱에서는 오류도 종료도 알리지 않고 멈춘다는 보고가 있어 직접 끊는다. */
 const LISTEN_TIMEOUT_MS = 12000
 const STOP_TIMEOUT_MS = 3000
+/** 안내 음성이 끝나고 듣기 시작할 때까지의 간격. 아이폰에서 되는 것을 확인한 값이다. */
+const CUE_GAP_MS = 400
 
 const EVENTS = ['start', 'audiostart', 'speechstart', 'speechend', 'audioend', 'result', 'nomatch', 'error', 'end']
 
 type RecognitionConstructor = new () => Recognition
 
-export function findRecognition(): RecognitionConstructor | undefined {
+function findRecognition(): RecognitionConstructor | undefined {
   const w = globalThis as { SpeechRecognition?: RecognitionConstructor; webkitSpeechRecognition?: RecognitionConstructor }
   return w.SpeechRecognition ?? w.webkitSpeechRecognition
 }
 
+/**
+ * iOS 27의 사파리는 인식이 한 번 끝나면 앱을 다시 켤 때까지 무음만 듣는다.
+ * (https://github.com/WebKit/WebKit/pull/84786)
+ * 매번 듣기 직전에 TTS로 짧게 말하면 되는 것을 아이폰(iOS 27.2)에서 확인해서, 마스터가 「どうぞ」라고 한 뒤 듣는다.
+ */
 export class WebSpeechRecognizer implements SpeechRecognizer {
+  readonly #tts: Tts
+
+  constructor(tts: Tts) {
+    this.#tts = tts
+  }
+
   isSupported(): boolean {
     return findRecognition() !== undefined
   }
 
-  listen(onInterim: (text: string) => void): ListenSession {
+  listen({ onReady, onInterim }: ListenHandlers = {}): ListenSession {
     const Constructor = findRecognition()
     if (!Constructor) {
       const result: ListenResult = { status: 'unsupported', transcript: '', stopped: false, elapsedMs: 0, events: [] }
@@ -72,6 +94,7 @@ export class WebSpeechRecognizer implements SpeechRecognizer {
     let error: string | undefined
     let message: string | undefined
     let stopped = false
+    let started = false
     let done = false
     const startedAt = performance.now()
     let stop: () => void = () => {}
@@ -102,6 +125,7 @@ export class WebSpeechRecognizer implements SpeechRecognizer {
       }
       stop = () => {
         if (done) return
+        if (!started) return finish('nothing')
         arm(STOP_TIMEOUT_MS)
         recognition.stop()
       }
@@ -114,7 +138,7 @@ export class WebSpeechRecognizer implements SpeechRecognizer {
           if (type === 'result') {
             const { results } = event as RecognitionResultEvent
             transcript = Array.from(results, (r) => r[0]?.transcript ?? '').join('')
-            onInterim(transcript)
+            onInterim?.(transcript)
           }
           if (type === 'error') {
             const detail = event as Event & { error?: string; message?: string }
@@ -125,13 +149,20 @@ export class WebSpeechRecognizer implements SpeechRecognizer {
         })
       }
 
-      arm(START_TIMEOUT_MS)
-      try {
-        recognition.start()
-      } catch (e) {
-        error = e instanceof Error ? e.message : String(e)
-        finish('error')
+      const start = () => {
+        if (done) return
+        arm(START_TIMEOUT_MS)
+        try {
+          recognition.start()
+          started = true
+          onReady?.()
+        } catch (e) {
+          error = e instanceof Error ? e.message : String(e)
+          finish('error')
+        }
       }
+      // 일본어 음성이 없어 안내가 실패해도 듣기는 시도한다.
+      void this.#tts.speak('どうぞ', { rate: 1 }).then(() => setTimeout(start, CUE_GAP_MS))
     })
 
     return {
